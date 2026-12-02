@@ -3,7 +3,7 @@ import torch
 from src.helper import prepare_output_path
 
 
-def save_checkpoint(*, epoch, model, optim, scaler, history, best_val_loss, path, name):
+def save_checkpoint(*, epoch, model, optim, history, best_val_loss, path, name):
     directory = prepare_output_path(path)
 
     ckpt_path = directory / name
@@ -15,7 +15,6 @@ def save_checkpoint(*, epoch, model, optim, scaler, history, best_val_loss, path
         "history": history,
         "best_val_loss": best_val_loss,
         "rng_state": torch.get_rng_state(),
-        "scaler": scaler,
     }
 
     torch.save(state, ckpt_path)
@@ -27,7 +26,7 @@ def load_checkpoint(*, model, optim, path, name):
     ckpt = torch.load(
         ckpt_path,
         map_location="cpu",
-        weights_only=False
+        weights_only=True
     )
 
     model.load_state_dict(ckpt["model"])

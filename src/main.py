@@ -5,9 +5,14 @@ import torch
 
 from src.cli import parse_args
 from src.config import get_config
+from src.dataset import load_caltech
 from src.helper import prepare_output_path
+from src.loader import make_loader
+from src.model import MyCNN
+from src.split import split_train_val_test
+from src.train import train_model
 
-SEEDS = (1, 2, 3)
+SEEDS = (1,)
 
 
 def run():
@@ -15,6 +20,44 @@ def run():
 
     for seed in SEEDS:
         cfg = replace(cfg, seed=seed)
+        checkpoint_path = f"runs/custom-cnn/{seed}"
+
+        print(f"Training at seed: {seed}")
+
+        data = load_caltech(path="./datasets")
+
+        split = split_train_val_test(data=data, cfg=cfg)
+
+        train_loader = make_loader(
+            ds=split["train"], batch_size=cfg.batch_size, shuffle=True
+        )
+        val_loader = make_loader(
+            ds=split["val"], batch_size=cfg.batch_size
+        )
+        test_loader = make_loader(
+            ds=split["test"], batch_size=cfg.batch_size
+        )
+
+        n_classes = split["n_classes"]
+
+        model = MyCNN(n_classes=n_classes).to(cfg.device)
+        optimizer = torch.optim.AdamW(
+            model.parameters(),
+            lr=cfg.lr,
+            weight_decay=cfg.weight_decay
+        )
+        criterion = torch.nn.CrossEntropyLoss()
+
+        history = train_model(
+            model=model,
+            train_loader=train_loader,
+            val_loader=val_loader,
+            optimizer=optimizer,
+            criterion=criterion,
+            resume=False,
+            checkpoint_path=checkpoint_path,
+            cfg=cfg
+        )
 
 
 def command_train(out, is_smoke=False):
