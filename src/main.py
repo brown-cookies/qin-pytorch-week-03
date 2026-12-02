@@ -24,7 +24,7 @@ def run():
 
         print(f"Training at seed: {seed}")
 
-        data = load_caltech(path="./datasets")
+        data = load_caltech(path="./datasets", size=112)
 
         split = split_train_val_test(data=data, cfg=cfg)
 
