@@ -16,8 +16,6 @@
 
 ## Error Analysis
 
-### First run didn't predict anything set at threshold 0.5 (Scored on test)
-
 ## Diagnosis
 
 ## Leakage Audit
