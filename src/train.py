@@ -1,5 +1,6 @@
-import torch
+import time
 
+import torch
 
 from src.checkpoint import save_checkpoint, load_checkpoint
 from src.config import Config
@@ -40,7 +41,9 @@ def _train_one_epoch(*, model, train_loader, optimizer, criterion, device):
     total_train_loss = 0.0
     train_n = 0
 
-    for X, y in train_loader:
+    t_start = time.perf_counter()
+
+    for i, (X, y) in enumerate(train_loader):
         X = X.to(device)
         y = y.to(device)
 
@@ -53,7 +56,20 @@ def _train_one_epoch(*, model, train_loader, optimizer, criterion, device):
         total_train_loss += (loss.item() * X.size(0))
         train_n += X.size(0)
 
+        if i % 16 == 0:
+            elapsed = time.perf_counter() - t_start
+            it_s = (i + 1) / elapsed if elapsed > 0 else 0.0
+            print(f"  [{i:4d}/{len(train_loader)}] "
+                  f"{elapsed:6.1f}s  {it_s:5.2f} it/s  "
+                  f"loss={loss.item():.4f}", flush=True)
+
     train_loss = total_train_loss / train_n
+    epoch_time = time.perf_counter() - t_start
+
+    print(f"  epoch done in {epoch_time:.1f}s "
+          f"({len(train_loader)} batches, "
+          f"{len(train_loader)/epoch_time:.2f} it/s) "
+          f"— train_loss={train_loss:.4f}", flush=True)
 
     return train_loss
 
@@ -93,6 +109,8 @@ def train_model(*, model, train_loader, val_loader, optimizer, criterion, resume
         start = last_epoch + 1
 
     for epoch in range(start, epochs):
+        print(f"Training at epoch: {epoch}")
+
         train_loss = _train_one_epoch(
             model=model,
             train_loader=train_loader,
