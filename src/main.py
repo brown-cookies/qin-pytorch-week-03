@@ -6,7 +6,7 @@ import torch
 from src.cli import parse_args
 from src.config import get_config
 from src.dataset import load_caltech
-from src.helper import prepare_output_path
+from src.helper import plot_history, prepare_output_path
 from src.loader import make_loader
 from src.model import MyCNN
 from src.split import split_train_val_test
@@ -24,18 +24,33 @@ def run():
 
         print(f"Training at seed: {seed}")
 
-        data = load_caltech(path="./datasets")
+        data = load_caltech(path="./datasets", size=112)
 
         split = split_train_val_test(data=data, cfg=cfg)
 
         train_loader = make_loader(
-            ds=split["train"], batch_size=cfg.batch_size, shuffle=True
+            ds=split["train"],
+            batch_size=cfg.batch_size,
+            num_workers=4,
+            persistent_workers=True,
+            pin_memory=False,
+            shuffle=True,
         )
         val_loader = make_loader(
-            ds=split["val"], batch_size=cfg.batch_size
+            ds=split["val"],
+            batch_size=cfg.batch_size,
+            num_workers=4,
+            persistent_workers=True,
+            pin_memory=False,
+            shuffle=False,
         )
         test_loader = make_loader(
-            ds=split["test"], batch_size=cfg.batch_size
+            ds=split["test"],
+            batch_size=cfg.batch_size,
+            num_workers=4,
+            persistent_workers=True,
+            pin_memory=False,
+            shuffle=False,
         )
 
         n_classes = split["n_classes"]
