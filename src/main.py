@@ -3,10 +3,12 @@ import sys
 
 import torch
 
+from src.checkpoint import load_checkpoint
 from src.cli import parse_args
 from src.config import get_config
 from src.dataset import load_caltech
-from src.helper import plot_history, prepare_output_path
+from src.eval import evaluate_model
+from src.helper import plot_confusion, plot_history, prepare_output_path, print_numbers
 from src.loader import make_loader
 from src.model import MyCNN
 from src.split import split_train_val_test
@@ -53,6 +55,7 @@ def run():
             shuffle=False,
         )
 
+        class_names = split["class_names"]
         n_classes = split["n_classes"]
 
         model = MyCNN(n_classes=n_classes).to(cfg.device)
@@ -63,16 +66,41 @@ def run():
         )
         criterion = torch.nn.CrossEntropyLoss()
 
-        history = train_model(
+        # history = train_model(
+        #     model=model,
+        #     train_loader=train_loader,
+        #     val_loader=val_loader,
+        #     optimizer=optimizer,
+        #     criterion=criterion,
+        #     resume=False,
+        #     checkpoint_path=checkpoint_path,
+        #     cfg=cfg
+        # )
+
+        # Load the best checkpoint
+        ckpt = load_checkpoint(
             model=model,
-            train_loader=train_loader,
-            val_loader=val_loader,
-            optimizer=optimizer,
-            criterion=criterion,
-            resume=False,
-            checkpoint_path=checkpoint_path,
-            cfg=cfg
+            optim=optimizer,
+            path=checkpoint_path,
+            name="best_run.pt"
         )
+
+        history = ckpt["history"]
+
+        metrics = evaluate_model(
+            model=model,
+            loader=val_loader,
+            class_names=class_names,
+            device=cfg.device
+        )
+
+        plot_history(
+            history=history, fig_path=cfg.figures_path, show=False
+        )
+        plot_confusion(
+            confusion=metrics["confusion"], class_names=class_names, fig_path=cfg.figures_path, show=False
+        )
+        print_numbers(metrics)
 
 
 def command_train(out, is_smoke=False):

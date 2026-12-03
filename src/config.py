@@ -11,7 +11,7 @@ class Config:
     test_size_split: float = 0.15
     val_size_split: float = 0.15
     batch_size: int = 128
-    epochs: int = 5
+    epochs: int = 30
     lr: float = 0.01
     weight_decay: float = 0.01
     figures_path: string = "figures"

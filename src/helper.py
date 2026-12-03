@@ -1,5 +1,8 @@
 import json
 from pathlib import Path
+import os
+
+from matplotlib import pyplot as plt
 
 
 def export_json(path, obj) -> None:
@@ -9,9 +12,9 @@ def export_json(path, obj) -> None:
 def plot_history(history, fig_path, show) -> None:
     """Plot training loss, validation loss, and validation accuracy history"""
 
-    train_loss = results["train_loss_per_epoch"]
-    val_loss = results["val_loss_per_epoch"]
-    val_acc = results["val_acc_per_epoch"]
+    train_loss = history["train_loss_per_epoch"]
+    val_loss = history["val_loss_per_epoch"]
+    val_acc = history["val_acc_per_epoch"]
 
     epochs = range(1, len(train_loss) + 1)
 
@@ -36,13 +39,46 @@ def plot_history(history, fig_path, show) -> None:
 
     fig.tight_layout()
 
-    os.makedirs(fig_dir, exist_ok=True)
-    save_path = os.path.join(fig_dir, filename)
+    os.makedirs(fig_path, exist_ok=True)
+    save_path = os.path.join(fig_path, "history.png")
     fig.savefig(save_path, dpi=120, bbox_inches="tight")
     print(f"saved figure to {save_path}")
 
     if show:
         plt.show()
+    plt.close(fig)
+
+
+def plot_confusion(confusion, class_names, fig_path, show) -> None:
+    """Plot confusion matrix for easy reading"""
+
+    fig, ax = plt.subplots(figsize=(20, 18))
+
+    image = ax.imshow(confusion, interpolation="nearest", cmap="Blues")
+
+    fig.colorbar(image, ax=ax)
+
+    ax.set_title("Confusion Matrix")
+    ax.set_xlabel("Predicted Label")
+    ax.set_ylabel("Actual Label")
+
+    ax.set_xticks(range(len(class_names)))
+    ax.set_yticks(range(len(class_names)))
+
+    ax.set_xticklabels(class_names, rotation=90, fontsize=7)
+    ax.set_yticklabels(class_names, fontsize=7)
+
+    fig.tight_layout()
+
+    os.makedirs(fig_path, exist_ok=True)
+    save_path = os.path.join(fig_path, "confusion_matrix.png")
+
+    fig.savefig(save_path, dpi=150, bbox_inches="tight")
+    print(f"Saved figure to {save_path}")
+
+    if show:
+        plt.show()
+
     plt.close(fig)
 
 
@@ -53,6 +89,16 @@ def prepare_output_path(out) -> Path:
     return out
 
 
-def print_numbers(results) -> None:
-    """Plot the numbers given in formatted manner for ease reading"""
-    ...
+def print_numbers(metrics) -> None:
+    """Print evaluation metrics in a formatted manner for easy reading."""
+
+    print("\n" + "=" * 35)
+    print("         MODEL EVALUATION")
+    print("=" * 35)
+
+    print(f"Accuracy:  {metrics['accuracy']:.4f}")
+    print(f"Precision: {metrics['precision']:.4f}")
+    print(f"Recall:    {metrics['recall']:.4f}")
+    print(f"F1-Score:  {metrics['f1']:.4f}")
+
+    print("=" * 35)
