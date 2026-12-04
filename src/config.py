@@ -14,7 +14,7 @@ class Config:
     epochs: int = 30
     lr: float = 0.01
     weight_decay: float = 0.01
-    figures_path: string = "figures"
+    figures_path: str = "figures"
 
 
 def get_config(*, is_smoke=False) -> Config:
