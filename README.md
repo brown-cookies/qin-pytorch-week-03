@@ -24,6 +24,8 @@
 
 **Main finding:** The training so slow approx ~90s per epoch
 
+**Setup:** Ryzen 7 5700x RX6600 
+
 **Observed training log:**
 
 ```
