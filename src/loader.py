@@ -1,25 +1,16 @@
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader
 
 
-class MyDataset(Dataset):
-    def __init__(self, X, y):
-        self.X = torch.tensor(X.to_numpy(dtype=np.float32))
-        self.y = torch.tensor(y, dtype=torch.float32)
-
-    def __len__(self):
-        return len(self.X)
-
-    def __getitem__(self, idx):
-        return self.X[idx], self.y[idx]
-
-
-def make_loader(X, y, batch_size=100, shuffle=False):
-    ds = MyDataset(X, y)
-
+def make_loader(ds, batch_size, num_workers, persistent_workers, pin_memory, shuffle):
     ds_loader = DataLoader(
-        ds, batch_size=batch_size, shuffle=shuffle,
+        ds,
+        batch_size=batch_size,
+        num_workers=num_workers,
+        persistent_workers=persistent_workers,
+        pin_memory=pin_memory,
+        shuffle=shuffle,
     )
 
     return ds_loader

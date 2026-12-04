@@ -12,7 +12,9 @@ class Config:
     val_size_split: float = 0.15
     batch_size: int = 128
     epochs: int = 30
-    learning_rate: float = 0.01
+    lr: float = 0.01
+    weight_decay: float = 0.01
+    figures_path: str = "figures"
 
 
 def get_config(*, is_smoke=False) -> Config:
@@ -22,6 +24,6 @@ def get_config(*, is_smoke=False) -> Config:
         cfg = replace(cfg, device="cuda")
 
     if is_smoke:
-        cfg = replace(cfg, batch_size=46, epochs=10)
+        cfg = replace(cfg, batch_size=46, epochs=2)
 
     return cfg
