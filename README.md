@@ -18,8 +18,6 @@
 
 ## Diagnosis
 
-## Diagnosis
-
 ### 1. First run takes too long to finish (Epoch 30)
 
 **Main finding:** The training so slow approx ~90s per epoch
@@ -59,6 +57,66 @@ Training at epoch: 0
 **Conclusion:** The training time is reduce by approx ~10x, but I still don't know how will it affect
 the accuracy, so I'm planning to set it resolution to `224x224` and `stride=1` one at the time 
 after to check whether the trade-off is good.
+
+
+## 2. My Custom CNN is tiny 
+
+**Main finding:** My Custom CNN is a single convolution layer and my dataset have 101 categories and forces to collapse
+into a 64 numbers. An information bottlenecked.
+
+**Setup:** Ryzen 7 5700x RX6600 
+
+**Observed Validation Metrics on single layer at 64 _in_features_:**
+```
+Accuracy:  0.2834
+Precision: 0.1249
+Recall:    0.1185
+F1-Score:  0.1084
+```
+
+**What I did:**
+    1. Add more convulutional layer that exceeds 101
+**Result:**
+```
+Accuracy:  0.0922
+Precision: 0.0009
+Recall:    0.0099
+F1-Score:  0.0017
+```
+
+**Note:** You notice that the model performs worse, this is part of another diagnosis, See Diagnosis 3 for more.
+
+## 3. Adding more convulutional layer performs worse than single layer
+
+**Main finding:** The custom CNN performs far more worse when having multiple layers, compare to single convolutional
+layers
+
+**Setup:** Ryzen 7 5700x RX6600 
+
+**Observed Validation Metrics:**
+```
+Accuracy:  0.0922
+Precision: 0.0009
+Recall:    0.0099
+F1-Score:  0.0017
+```
+
+**What I discovered:**
+    1. Every convolutional have `stride=2`, reducing the feature map per layer twice
+
+**What I did:**
+    1. Remove `stride` after the first layer to preserve features maps
+
+**Result:**
+```
+Accuracy:  0.3095
+Precision: 0.1198
+Recall:    0.1209
+F1-Score:  0.1056
+```
+
+**Conclusion:** The results improved, the accuracy is far more better than the previous runs.
+
 
 ## Leakage Audit
 
