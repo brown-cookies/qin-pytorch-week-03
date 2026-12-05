@@ -33,8 +33,8 @@ def split_indices(*, labels, val_split: float, test_split: float, seed: int):
     }
 
 
-def split_train_val_test(*, data, cfg: Config):
-    labels = np.array(data.y)
+def split_train_val_test(*, data_train, data_eval, cfg: Config):
+    labels = np.array(data_eval.y)
 
     split = split_indices(
         labels=labels,
@@ -44,9 +44,9 @@ def split_train_val_test(*, data, cfg: Config):
     )
 
     return {
-        "train": Subset(data, split["train"]),
-        "val": Subset(data, split["val"]),
-        "test": Subset(data, split["test"]),
-        "class_names": data.categories,
-        "n_classes": len(data.categories),
+        "train": Subset(data_train, split["train"]),
+        "val": Subset(data_eval, split["val"]),
+        "test": Subset(data_eval, split["test"]),
+        "n_classes": len(data_eval.categories),
+        "class_names": data_eval.categories,
     }
