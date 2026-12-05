@@ -2,7 +2,7 @@
 
 - What changed: Added augmentation/transformation seperately in training set and eval set
 - Why changed: To check whether different augmentation/transformation on both increases accuracy
-- What happened: The accuracy increased, but precision, recall, and f1-score decreased
+- What happened: The accuracy, precision, recall, and f1-scores all increased
 
 ```
 On my CustomCNN
