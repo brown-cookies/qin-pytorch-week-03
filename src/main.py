@@ -117,9 +117,14 @@ def command_train(out, is_smoke=False):
     else:
         cfg = get_config()
 
-    data = load_caltech(path="./datasets", size=112)
+    data_train = load_caltech(path="./datasets", size=112, train=True)
+    data_eval = load_caltech(path="./datasets", size=112, train=False)
 
-    split = split_train_val_test(data=data, cfg=cfg)
+    split = split_train_val_test(
+        data_train=data_train,
+        data_eval=data_eval,
+        cfg=cfg
+    )
 
     train_loader = make_loader(
         ds=split["train"],
