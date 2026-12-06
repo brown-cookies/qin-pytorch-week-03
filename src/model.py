@@ -52,3 +52,22 @@ class ResNetCustomCNN(nn.Module):
 
     def forward(self, X):
         return self.net(X)
+
+
+class EfficientNetCustomCNN(nn.Module):
+    def __init__(self, n_classes: int):
+        super().__init__()
+        backbone = models.efficientnet_b0(
+            weights=models.EfficientNet_B0_Weights.DEFAULT
+        )
+
+        for p in backbone.parameters():
+            p.requires_grad = False
+
+        backbone.classifier[1] = nn.Linear(
+            backbone.classifier[1].in_features, n_classes
+        )
+        self.net = backbone
+
+    def forward(self, X):
+        return self.net(X)
