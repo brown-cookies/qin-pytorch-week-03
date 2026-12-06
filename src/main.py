@@ -11,7 +11,7 @@ from src.dataset import load_caltech
 from src.eval import evaluate_model
 from src.helper import export_json, plot_confusion, plot_history, prepare_output_path, print_numbers
 from src.loader import make_loader
-from src.model import MyCNN
+from src.model import MyCNN, ResNetCustomCNN
 from src.split import split_indices, split_train_val_test
 from src.train import train_model
 
@@ -21,12 +21,12 @@ SEEDS = (1,)
 def run():
     cfg = get_config()
 
-    data_train = load_caltech(path="./datasets", size=112, train=True)
-    data_eval = load_caltech(path="./datasets", size=112, train=False)
+    data_train = load_caltech(path="./datasets", size=224, train=True)
+    data_eval = load_caltech(path="./datasets", size=224, train=False)
 
     for seed in SEEDS:
         cfg = replace(cfg, seed=seed)
-        checkpoint_path = f"runs/custom-cnn/{seed}"
+        checkpoint_path = f"runs/resnet50-fe/{seed}"
 
         print(f"Training at seed: {seed}")
 
@@ -64,9 +64,9 @@ def run():
         class_names = split["class_names"]
         n_classes = split["n_classes"]
 
-        model = MyCNN(n_classes=n_classes).to(cfg.device)
+        model = ResNetCustomCNN(n_classes=n_classes).to(cfg.device)
         optimizer = torch.optim.AdamW(
-            model.parameters(),
+            (p for p in model.parameters() if p.requires_grad),
             lr=cfg.lr,
             weight_decay=cfg.weight_decay
         )
@@ -117,8 +117,8 @@ def command_train(out, is_smoke=False):
     else:
         cfg = get_config()
 
-    data_train = load_caltech(path="./datasets", size=112, train=True)
-    data_eval = load_caltech(path="./datasets", size=112, train=False)
+    data_train = load_caltech(path="./datasets", size=224, train=True)
+    data_eval = load_caltech(path="./datasets", size=224, train=False)
 
     split = split_train_val_test(
         data_train=data_train,
@@ -146,7 +146,7 @@ def command_train(out, is_smoke=False):
 
     n_classes = split["n_classes"]
 
-    model = MyCNN(n_classes=n_classes).to(cfg.device)
+    model = ResNetCustomCNN(n_classes=n_classes).to(cfg.device)
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=cfg.lr,
@@ -174,7 +174,7 @@ def command_evaluate(checkpoint, out):
 
     cfg = get_config()
 
-    data = load_caltech(path="./datasets", size=112)
+    data = load_caltech(path="./datasets", size=224)
 
     split = split_train_val_test(data=data, cfg=cfg)
 
@@ -196,7 +196,7 @@ def command_evaluate(checkpoint, out):
     class_names = split["class_names"]
     n_classes = split["n_classes"]
 
-    model = MyCNN(n_classes=n_classes).to(cfg.device)
+    model = ResNetCustomCNN(n_classes=n_classes).to(cfg.device)
 
     model.load_state_dict(ckpt["model"])
 
@@ -225,7 +225,7 @@ def command_split(out):
 
     cfg = get_config()
 
-    data = load_caltech(path="./datasets", size=112)
+    data = load_caltech(path="./datasets", size=224)
 
     y = data.y
 

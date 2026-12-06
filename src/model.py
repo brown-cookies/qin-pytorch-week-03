@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+import torchvision.models as models
 
 
 class MyCNN(nn.Module):
@@ -33,6 +34,21 @@ class MyCNN(nn.Module):
             nn.Flatten(),
             nn.Linear(256, n_classes)
         )
+
+    def forward(self, X):
+        return self.net(X)
+
+
+class ResNetCustomCNN(nn.Module):
+    def __init__(self, n_classes: int):
+        super().__init__()
+        backbone = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
+
+        for p in backbone.parameters():
+            p.requires_grad = False
+
+        backbone.fc = nn.Linear(backbone.fc.in_features, n_classes)
+        self.net = backbone
 
     def forward(self, X):
         return self.net(X)
