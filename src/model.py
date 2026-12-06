@@ -6,12 +6,32 @@ class MyCNN(nn.Module):
     def __init__(self, n_classes: int):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Conv2d(3, 64, kernel_size=3, stride=2, padding=1),
+            # Convolution 1
+            nn.Conv2d(3, 32, kernel_size=3, stride=2, padding=1),
+            nn.BatchNorm2d(32, track_running_stats=True),
             nn.ReLU(),
             nn.MaxPool2d(2),
+
+            # Convolution 2
+            nn.Conv2d(32, 64, kernel_size=3),
+            nn.BatchNorm2d(64, track_running_stats=True),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            # Convolution 3
+            nn.Conv2d(64, 128, kernel_size=3),
+            nn.BatchNorm2d(128, track_running_stats=True),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+
+            # Convolution 5
+            nn.Conv2d(128, 256, kernel_size=3),
+            nn.BatchNorm2d(256, track_running_stats=True),
+            nn.ReLU(),
+
             nn.AdaptiveAvgPool2d((1, 1)),
             nn.Flatten(),
-            nn.Linear(64, n_classes)
+            nn.Linear(256, n_classes)
         )
 
     def forward(self, X):

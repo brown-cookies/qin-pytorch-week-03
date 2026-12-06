@@ -1,19 +1,46 @@
 import numpy as np
+import torch
 import torchvision
-from torchvision import transforms
+import torchvision.transforms.v2 as v2
+
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
 
 
 def _to_rgb(img):
     return img.convert("RGB")
 
 
-def load_caltech(path, size=224, download=True):
-
-    tf = transforms.Compose([
-        transforms.Resize((size, size)),
-        transforms.Lambda(_to_rgb),
-        transforms.ToTensor()
+def train_tf(size):
+    tf = v2.Compose([
+        v2.Lambda(_to_rgb),
+        v2.ToImage(),
+        v2.RandomResizedCrop(size, antialias=True),
+        v2.RandomHorizontalFlip(),
+        v2.ToDtype(torch.float32, scale=True),
+        v2.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
     ])
+
+    return tf
+
+
+def eval_tf(size):
+    tf = v2.Compose([
+        v2.Lambda(_to_rgb),
+        v2.ToImage(),
+        v2.Resize((size, size), antialias=True),
+        v2.ToDtype(torch.float32, scale=True),
+        v2.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+    ])
+
+    return tf
+
+
+def load_caltech(path, size=224, download=True, train=False):
+    if train:
+        tf = train_tf(size)
+    else:
+        tf = eval_tf(size)
 
     data = torchvision.datasets.Caltech101(
         root=path,
