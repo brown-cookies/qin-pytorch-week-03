@@ -91,7 +91,8 @@ def run():
             name="best_run.pt"
         )
 
-        history = ckpt["history"]
+        if history is None:
+            history = ckpt["history"]
 
         metrics = evaluate_model(
             model=model,

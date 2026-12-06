@@ -6,10 +6,10 @@
 
 ```
 On my ResNet50 Transfer learning Feature Extraction
-Accuracy:  0.5968
-Precision: 0.4796
-Recall:    0.4307
-F1-Score:  0.4245
+Accuracy:  0.9063
+Precision: 0.8896
+Recall:    0.8654
+F1-Score:  0.8675
 ```
 
 Training History
