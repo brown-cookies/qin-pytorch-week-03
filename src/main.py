@@ -64,7 +64,7 @@ def run():
         class_names = split["class_names"]
         n_classes = split["n_classes"]
 
-        model = EfficientNetCustomCNN(n_classes=n_classes).to(cfg.device)
+        model = ResNetCustomCNN(n_classes=n_classes).to(cfg.device)
         optimizer = torch.optim.AdamW(
             (p for p in model.parameters() if p.requires_grad),
             lr=cfg.lr,
@@ -147,7 +147,7 @@ def command_train(out, is_smoke=False):
 
     n_classes = split["n_classes"]
 
-    model = EfficientNetCustomCNN(n_classes=n_classes).to(cfg.device)
+    model = ResNetCustomCNN(n_classes=n_classes).to(cfg.device)
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=cfg.lr,
@@ -197,7 +197,7 @@ def command_evaluate(checkpoint, out):
     class_names = split["class_names"]
     n_classes = split["n_classes"]
 
-    model = EfficientNetCustomCNN(n_classes=n_classes).to(cfg.device)
+    model = ResNetCustomCNN(n_classes=n_classes).to(cfg.device)
 
     model.load_state_dict(ckpt["model"])
 
