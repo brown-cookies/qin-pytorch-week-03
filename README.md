@@ -3,6 +3,11 @@
 ## Table of Contents
 
 ## Problem
+A team has a pile of images to sort into categories. Doing it by hand is slow, and someone has said "just use a pretrained model". The team wants to know three things before they commit to that: does it actually beat something simple, which way of using it is worth the compute, and which images will it get wrong.
+
+You are to answer them. Build a small convolutional network of your own and train it from scratch, then take a network someone else trained on millions of images and adapt it to your data in two ways: with its weights frozen and only a new head trained, and fine-tuned. Compare all three on the same split, with what each one costs, and recommend one.
+
+Using someone else's model correctly is most of this week. A pretrained network comes with a contract: the size, scaling and normalisation of the images it was trained on. Break that contract and it still runs, still trains and still gives you a number. The number is just worse, and nothing tells you why. So your answer has to show that you kept the contract, not just that you got a score.
 
 ## Datasets
 
