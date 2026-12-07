@@ -9,7 +9,35 @@ You are to answer them. Build a small convolutional network of your own and trai
 
 Using someone else's model correctly is most of this week. A pretrained network comes with a contract: the size, scaling and normalisation of the images it was trained on. Break that contract and it still runs, still trains and still gives you a number. The number is just worse, and nothing tells you why. So your answer has to show that you kept the contract, not just that you got a score.
 
-## Datasets
+## Dataset
+
+The **Caltech-101** dataset from the CaltechDATA repository, loaded using `torchvision.datasets.Caltech101`. The torchvision implementation excludes the `BACKGROUND_Google` category, leaving 101 object categories. Images are downloaded automatically through torchvision.
+
+[Caltech-101 — CaltechDATA](https://data.caltech.edu/records/mzrjq-6wc02)
+
+| Property | Description |
+|---|---|
+| Images | Approximately 8,677 (excluding the background category) |
+| Classes | 101 object categories |
+| Image type | RGB photographs |
+| Image resolution | Variable, roughly 300 × 200 pixels |
+| Images per class | Approximately 40–800 |
+| Labels | One object category per image |
+| Missing values | Not applicable to image data |
+| Dataset loader | `torchvision.datasets.Caltech101` |
+
+### Class distribution
+
+Caltech-101 has an imbalanced class distribution, with some categories containing considerably more images than others.
+
+| Property | Description |
+|---|---|
+| Number of classes | 101 |
+| Minimum images per class | Approximately 40 |
+| Maximum images per class | Approximately 800 |
+| Official train/validation/test split | None |
+
+The project creates its own stratified 70% training, 15% validation, and 15% test split using a fixed random seed.
 
 ## Reproducibility
 
