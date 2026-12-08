@@ -44,7 +44,7 @@ def split_train_val_test(*, data_train, data_eval, cfg: Config):
     )
 
     return {
-        "train": Subset(data_train, split["train"]),
+        "train": Subset(data_train, split["train"]) if data_train is not None else None,
         "val": Subset(data_eval, split["val"]),
         "test": Subset(data_eval, split["test"]),
         "n_classes": len(data_eval.categories),

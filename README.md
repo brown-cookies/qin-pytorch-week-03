@@ -3,8 +3,41 @@
 ## Table of Contents
 
 ## Problem
+A team has a pile of images to sort into categories. Doing it by hand is slow, and someone has said "just use a pretrained model". The team wants to know three things before they commit to that: does it actually beat something simple, which way of using it is worth the compute, and which images will it get wrong.
 
-## Datasets
+You are to answer them. Build a small convolutional network of your own and train it from scratch, then take a network someone else trained on millions of images and adapt it to your data in two ways: with its weights frozen and only a new head trained, and fine-tuned. Compare all three on the same split, with what each one costs, and recommend one.
+
+Using someone else's model correctly is most of this week. A pretrained network comes with a contract: the size, scaling and normalisation of the images it was trained on. Break that contract and it still runs, still trains and still gives you a number. The number is just worse, and nothing tells you why. So your answer has to show that you kept the contract, not just that you got a score.
+
+## Dataset
+
+The **Caltech-101** dataset from the CaltechDATA repository, loaded using `torchvision.datasets.Caltech101`. The torchvision implementation excludes the `BACKGROUND_Google` category, leaving 101 object categories. Images are downloaded automatically through torchvision.
+
+[Caltech-101 — CaltechDATA](https://data.caltech.edu/records/mzrjq-6wc02)
+
+| Property | Description |
+|---|---|
+| Images | Approximately 8,677 (excluding the background category) |
+| Classes | 101 object categories |
+| Image type | RGB photographs |
+| Image resolution | Variable, roughly 300 × 200 pixels |
+| Images per class | Approximately 40–800 |
+| Labels | One object category per image |
+| Missing values | Not applicable to image data |
+| Dataset loader | `torchvision.datasets.Caltech101` |
+
+### Class distribution
+
+Caltech-101 has an imbalanced class distribution, with some categories containing considerably more images than others.
+
+| Property | Description |
+|---|---|
+| Number of classes | 101 |
+| Minimum images per class | Approximately 40 |
+| Maximum images per class | Approximately 800 |
+| Official train/validation/test split | None |
+
+The project creates its own stratified 70% training, 15% validation, and 15% test split using a fixed random seed.
 
 ## Reproducibility
 
@@ -12,7 +45,16 @@
 
 ### Re-running
 
-## Data after training across three seeds
+## Data across three models 
+
+This data runs across one seed `1`, evaluated on test set.
+
+| Metrics | Trivial Baseline | My Custom CNN | ResNet Feature Extraction | ResNet Fine-tuned |
+|---|---|---|---|---|
+| Accuracy | 0.00 | 0.00 | 0.00 | 0.00 |
+| Precision | 0.00 | 0.00 | 0.00 | 0.00 |
+| Recall | 0.00 | 0.00 | 0.00 | 0.00 |
+| F1 | 0.00 | 0.00 | 0.00 | 0.00 |
 
 ## Error Analysis
 
@@ -132,3 +174,5 @@ F1-Score:  0.1056
 | `src/helper`, `plot_history` | Asked AI to create me a plotting of train_loss, val_loss, and val_acc |
 | `src/helper`, `plot_confusion` | Asked AI to create me a plotting of the confusion matrix for me to check |
 | `src/helper`, `print_numbers` | Asked AI to create me a clean print of metrics number for easy readability |
+| `src/baseline` | Asked AI to help me create a basic trivial baseline |
+| `src/cli` | Asked AI to create me a setup for accepting what model it will train on and the count of seed/s |

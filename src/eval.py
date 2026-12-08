@@ -26,9 +26,9 @@ def evaluate_model(*, model, loader, class_names, device):
         probs = torch.softmax(z, dim=1)
         preds = torch.argmax(probs, dim=1)
 
-        predictions.extend(preds.numpy().reshape(-1))
-        scores.extend(probs.numpy().reshape(-1))
-        actual.extend(y.numpy().reshape(-1))
+        predictions.extend(preds.cpu().numpy().reshape(-1))
+        scores.extend(probs.cpu().numpy().reshape(-1))
+        actual.extend(y.cpu().numpy().reshape(-1))
 
     accuracy = accuracy_score(actual, predictions)
     confusion = confusion_matrix(actual, predictions, labels=labels)
