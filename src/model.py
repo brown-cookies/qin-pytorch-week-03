@@ -39,7 +39,7 @@ class MyCNN(nn.Module):
         return self.net(X)
 
 
-class ResNetCustomCNN(nn.Module):
+class ResNetCustomCNNFE(nn.Module):
     def __init__(self, n_classes: int):
         super().__init__()
         backbone = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
@@ -54,19 +54,18 @@ class ResNetCustomCNN(nn.Module):
         return self.net(X)
 
 
-class EfficientNetCustomCNN(nn.Module):
+class ResNetCustomCNNFT(nn.Module):
     def __init__(self, n_classes: int):
         super().__init__()
-        backbone = models.efficientnet_b0(
-            weights=models.EfficientNet_B0_Weights.DEFAULT
-        )
+        backbone = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
 
         for p in backbone.parameters():
             p.requires_grad = False
 
-        backbone.classifier[1] = nn.Linear(
-            backbone.classifier[1].in_features, n_classes
-        )
+        for p in backbone.layer4.parameters():
+            p.requires_grad = True
+
+        backbone.fc = nn.Linear(backbone.fc.in_features, n_classes)
         self.net = backbone
 
     def forward(self, X):

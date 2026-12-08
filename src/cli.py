@@ -1,7 +1,19 @@
 import argparse
 
 
-def build_parser():
+def _positive_int(value: str) -> int:
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+
+    return parsed
+
+
+def build_parser() -> None:
     ci = argparse.ArgumentParser(add_help=False)
 
     parser = argparse.ArgumentParser(prog="python -m src.main")
@@ -10,6 +22,32 @@ def build_parser():
     p = sub.add_parser(
         "run",
         help="full demo: train, evaluate, plot"
+    )
+    p.add_argument(
+        "--custom",
+        action="store_true",
+        help="run the custom CNN trained from scratch",
+    )
+    p.add_argument(
+        "--feature",
+        action="store_true",
+        help="run the pretrained feature-extraction experiment",
+    )
+    p.add_argument(
+        "--fine-tune",
+        dest="fine_tune",
+        action="store_true",
+        help="run the pretrained ResNet fine-tuning experiment",
+    )
+    p.add_argument(
+        "--seed",
+        type=_positive_int,
+        default=1,
+        metavar="N",
+        help=(
+            "number of runs to execute (uses run seeds 1 through N; "
+            "default: 1)"
+        ),
     )
 
     p = sub.add_parser(
@@ -41,10 +79,5 @@ def build_parser():
 
 def parse_args(argv=None):
     args = build_parser().parse_args(argv)
-
-    # Setting up the default args
-    if args.command is None:
-        args.command = "run"
-        args.model = "both"
 
     return args

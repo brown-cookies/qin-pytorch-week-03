@@ -45,7 +45,16 @@ The project creates its own stratified 70% training, 15% validation, and 15% tes
 
 ### Re-running
 
-## Data after training across three seeds
+## Data across three models 
+
+This data runs across one seed `1`, evaluated on test set.
+
+| Metrics | Trivial Baseline | My Custom CNN | ResNet Feature Extraction | ResNet Fine-tuned |
+|---|---|---|---|---|
+| Accuracy | 0.00 | 0.00 | 0.00 | 0.00 |
+| Precision | 0.00 | 0.00 | 0.00 | 0.00 |
+| Recall | 0.00 | 0.00 | 0.00 | 0.00 |
+| F1 | 0.00 | 0.00 | 0.00 | 0.00 |
 
 ## Error Analysis
 
@@ -165,3 +174,4 @@ F1-Score:  0.1056
 | `src/helper`, `plot_history` | Asked AI to create me a plotting of train_loss, val_loss, and val_acc |
 | `src/helper`, `plot_confusion` | Asked AI to create me a plotting of the confusion matrix for me to check |
 | `src/helper`, `print_numbers` | Asked AI to create me a clean print of metrics number for easy readability |
+| `src/baseline` | Asked AI to help me create a basic trivial baseline |
