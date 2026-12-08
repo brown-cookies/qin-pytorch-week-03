@@ -222,7 +222,7 @@ def command_train(out, is_smoke=False):
 
     n_classes = split["n_classes"]
 
-    model = ResNetCustomCNN(n_classes=n_classes).to(cfg.device)
+    model = MyCNN(n_classes=n_classes).to(cfg.device)
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=cfg.lr,
