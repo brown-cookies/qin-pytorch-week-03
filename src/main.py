@@ -2,17 +2,32 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 
+import numpy as np
 import torch
 
-from src.baseline import fit_dummy_classifier, evaluate_dummy_classifier, labels_from_subset
+from src.baseline import (
+    fit_dummy_classifier,
+    evaluate_dummy_classifier,
+    labels_from_subset
+)
 from src.checkpoint import load_checkpoint
 from src.cli import parse_args
 from src.config import get_config
 from src.dataset import load_caltech
 from src.eval import evaluate_model
-from src.helper import export_json, plot_confusion, plot_history, prepare_output_path, print_numbers
+from src.helper import (
+    export_json,
+    plot_confusion,
+    plot_history,
+    prepare_output_path,
+    print_numbers
+)
 from src.loader import make_loader
-from src.model import MyCNN, ResNetCustomCNNFE, ResNetCustomCNNFT
+from src.model import (
+    MyCNN,
+    ResNetCustomCNNFE,
+    ResNetCustomCNNFT
+)
 from src.split import split_indices, split_train_val_test
 from src.train import train_model
 
@@ -22,8 +37,6 @@ RESNET_CNN_FT = "resnet-cnn-ft"
 
 
 def _set_random_seed(seed: int) -> None:
-    import numpy as np
-
     np.random.seed(seed)
     torch.manual_seed(seed)
 
@@ -31,7 +44,7 @@ def _set_random_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
+def _get_selected_models(custom, feature, fine_tune):
     selected_models = []
 
     if custom:
@@ -47,7 +60,13 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
             "--custom, --feature, or --fine-tune."
         )
 
+    return selected_models
+
+
+def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
     cfg = get_config()
+
+    selected_models = _get_selected_models(custom, feature, fine_tune)
 
     data_train = load_caltech(path="./datasets", size=224, train=True)
     data_eval = load_caltech(path="./datasets", size=224, train=False)
@@ -66,7 +85,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         train_loader = make_loader(
             ds=split["train"],
             batch_size=cfg.batch_size,
-            num_workers=4,
+            num_workers=6,
             persistent_workers=True,
             pin_memory=False,
             shuffle=True,
@@ -74,7 +93,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         val_loader = make_loader(
             ds=split["val"],
             batch_size=cfg.batch_size,
-            num_workers=4,
+            num_workers=6,
             persistent_workers=True,
             pin_memory=False,
             shuffle=False,
@@ -82,7 +101,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         test_loader = make_loader(
             ds=split["test"],
             batch_size=cfg.batch_size,
-            num_workers=4,
+            num_workers=6,
             persistent_workers=True,
             pin_memory=False,
             shuffle=False,
@@ -231,6 +250,8 @@ def command_evaluate(checkpoint, out):
 
     cfg = get_config()
 
+    model_name = checkpoint_path.parent.parent.name
+
     data_eval = load_caltech(
         path="./datasets", size=224, download=True, train=False
     )
@@ -255,7 +276,14 @@ def command_evaluate(checkpoint, out):
     class_names = split["class_names"]
     n_classes = split["n_classes"]
 
-    model = MyCNN(n_classes=n_classes).to(cfg.device)
+    if model_name == CUSTOM_CNN:
+        model = MyCNN(n_classes=n_classes).to(cfg.device)
+    elif model_name == RESNET_CNN_FE:
+        model = ResNetCustomCNNFE(n_classes=n_classes).to(cfg.device)
+    elif model_name == RESNET_CNN_FT:
+        model = ResNetCustomCNNFT(n_classes=n_classes).to(cfg.device)
+    else:
+        raise ValueError(f"Unknown model: {model_name}")
 
     model.load_state_dict(ckpt["model"])
 
