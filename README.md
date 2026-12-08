@@ -175,3 +175,4 @@ F1-Score:  0.1056
 | `src/helper`, `plot_confusion` | Asked AI to create me a plotting of the confusion matrix for me to check |
 | `src/helper`, `print_numbers` | Asked AI to create me a clean print of metrics number for easy readability |
 | `src/baseline` | Asked AI to help me create a basic trivial baseline |
+| `src/cli` | Asked AI to create me a setup for accepting what model it will train on and the count of seed/s |
