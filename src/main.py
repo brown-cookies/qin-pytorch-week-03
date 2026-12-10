@@ -4,6 +4,7 @@ import sys
 
 import numpy as np
 import torch
+import torchvision
 
 from src.baseline import (
     fit_dummy_classifier,
@@ -13,7 +14,7 @@ from src.baseline import (
 from src.checkpoint import load_checkpoint
 from src.cli import parse_args
 from src.config import get_config
-from src.dataset import load_caltech
+from src.dataset import eval_tf, load_caltech, train_tf
 from src.eval import evaluate_model
 from src.helper import (
     export_json,
@@ -30,6 +31,8 @@ from src.model import (
 )
 from src.split import split_indices, split_train_val_test
 from src.train import train_model
+
+ROOT_DATASET = "./datasets"
 
 CUSTOM_CNN = "custom-cnn"
 RESNET_CNN_FE = "resnet-cnn-fe"
@@ -68,8 +71,8 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
 
     selected_models = _get_selected_models(custom, feature, fine_tune)
 
-    data_train = load_caltech(path="./datasets", size=224, train=True)
-    data_eval = load_caltech(path="./datasets", size=224, train=False)
+    data_train = load_caltech(path=ROOT_DATASET, size=224, train=True)
+    data_eval = load_caltech(path=ROOT_DATASET, size=224, train=False)
 
     for run_seed in range(1, n_seed + 1):
         cfg = replace(cfg, seed=n_seed)
@@ -193,8 +196,8 @@ def command_train(out, is_smoke=False):
     else:
         cfg = get_config()
 
-    data_train = load_caltech(path="./datasets", size=224, train=True)
-    data_eval = load_caltech(path="./datasets", size=224, train=False)
+    data_train = load_caltech(path=ROOT_DATASET, size=224, train=True)
+    data_eval = load_caltech(path=ROOT_DATASET, size=224, train=False)
 
     split = split_train_val_test(
         data_train=data_train,
@@ -252,17 +255,25 @@ def command_evaluate(checkpoint, out):
 
     model_name = checkpoint_path.parent.parent.name
 
-    data_eval = load_caltech(
-        path="./datasets", size=224, download=True, train=False
-    )
-
-    split = split_train_val_test(data_train=None, data_eval=data_eval, cfg=cfg)
-
     ckpt = torch.load(
         checkpoint_path,
         map_location="cpu",
         weights_only=True
     )
+
+    tf = eval_tf(
+        ckpt["image_size:"],
+        image_mean=ckpt["image_mean"],
+        image_std=ckpt["image_std"]
+    )
+
+    data_eval = torchvision.datasets.Caltech101(
+        root=ROOT_DATASET,
+        download=False,
+        transform=tf
+    )
+
+    split = split_train_val_test(data_train=None, data_eval=data_eval, cfg=cfg)
 
     test_loader = make_loader(
         ds=split["test"],
@@ -304,7 +315,7 @@ def command_split(out):
 
     cfg = get_config()
 
-    data = load_caltech(path="./datasets", size=224)
+    data = load_caltech(path=ROOT_DATASET, size=224)
 
     y = data.y
 

@@ -11,7 +11,7 @@ def _to_rgb(img):
     return img.convert("RGB")
 
 
-def train_tf(size):
+def train_tf(size, image_mean=IMAGENET_MEAN, image_std=IMAGENET_STD):
     tf = v2.Compose([
         v2.Lambda(_to_rgb),
         v2.ToImage(),
@@ -24,13 +24,13 @@ def train_tf(size):
     return tf
 
 
-def eval_tf(size):
+def eval_tf(size, image_mean=IMAGENET_MEAN, image_std=IMAGENET_STD):
     tf = v2.Compose([
         v2.Lambda(_to_rgb),
         v2.ToImage(),
         v2.Resize((size, size), antialias=True),
         v2.ToDtype(torch.float32, scale=True),
-        v2.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+        v2.Normalize(mean=image_mean, std=image_std),
     ])
 
     return tf
