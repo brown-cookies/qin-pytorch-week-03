@@ -1,5 +1,6 @@
 import os
 
+from PIL import Image
 import numpy as np
 import pytest
 import torch
@@ -42,3 +43,20 @@ def split_config():
     )
 
     return cfg
+
+
+@pytest.fixture
+def sample_image():
+    height, width = 300, 400
+    y, x = np.mgrid[0:height, 0:width]
+
+    image = np.stack(
+        (
+            x % 256,
+            y % 256,
+            (x + y) % 256,
+        ),
+        axis=-1,
+    ).astype(np.uint8)
+
+    return Image.fromarray(image, mode="RGB")

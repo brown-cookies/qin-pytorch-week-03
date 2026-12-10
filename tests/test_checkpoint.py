@@ -6,12 +6,13 @@ from torch.utils.data import TensorDataset
 
 from src.checkpoint import load_checkpoint, save_checkpoint
 from src.config import Config
+from src.dataset import eval_tf, IMAGENET_MEAN, IMAGENET_STD
 from src.loader import make_loader
 from src.train import train_model
 
 
 N_CLASSES = 3
-IMAGE_SIZE = 32
+IMAGE_SIZE = 224
 
 
 class TinyCNN(nn.Module):
@@ -62,7 +63,7 @@ def test_round_trip_weights_and_bias_match(tmp_path):
 
     new_model = TinyCNN(n_classes=N_CLASSES)
     new_optimzer = torch.optim.AdamW(
-        model.parameters(),
+        new_model.parameters(),
         lr=1e-3,
         weight_decay=0.01
     )
@@ -194,3 +195,25 @@ def test_resume_run_match_with_uninterrupted_run(tmp_path):
             uninterrupted_value,
             resumed_state[name],
         )
+
+
+def test_eval_transform_match_from_train_to_evaluate(tmp_path, sample_image):
+    checkpoint_path = tmp_path / 'eval.pt'
+
+    torch.save({
+        "image_size": IMAGE_SIZE,
+        "image_mean": IMAGENET_MEAN,
+        "image_std": IMAGENET_STD,
+    }, checkpoint_path)
+
+    first_tf = eval_tf(IMAGE_SIZE)(sample_image)
+
+    ckpt = torch.load(checkpoint_path, weights_only=True, map_location="cpu")
+
+    second_tf = eval_tf(
+        ckpt["image_size"],
+        image_mean=ckpt["image_mean"],
+        image_std=ckpt["image_std"]
+    )(sample_image)
+
+    assert torch.allclose(first_tf, second_tf)
