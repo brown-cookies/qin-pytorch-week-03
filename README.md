@@ -45,16 +45,41 @@ The project creates its own stratified 70% training, 15% validation, and 15% tes
 
 ### Re-running
 
-## Data across three models 
+## Data after training across three seeds (1, 2, 3)
+This scores are computed on the held-out test set.
 
-This data runs across one seed `1`, evaluated on test set.
 
-| Metrics | Trivial Baseline | My Custom CNN | ResNet Feature Extraction | ResNet Fine-tuned |
-|---|---|---|---|---|
-| Accuracy | 0.00 | 0.00 | 0.00 | 0.00 |
-| Precision | 0.00 | 0.00 | 0.00 | 0.00 |
-| Recall | 0.00 | 0.00 | 0.00 | 0.00 |
-| F1 | 0.00 | 0.00 | 0.00 | 0.00 |
+### MyCNN (CNN from scratch)
+
+| Seed | Accuracy | Precision | Recall | F1-Score |
+|-----:|---------:|----------:|-------:|---------:|
+| 1 | 0.6390 | 0.5706 | 0.4992 | 0.4919 |
+| 2 | 0.6206 | 0.5741 | 0.4903 | 0.4917 |
+| 3 | 0.5829 | 0.5569 | 0.4350 | 0.4447 |
+
+### ResNetCustomCNNFE (Frozen weights, trained on a new head)
+
+| Seed | Accuracy | Precision | Recall | F1-Score |
+|-----:|---------:|----------:|-------:|---------:|
+| 1 | 0.9524 | 0.9509 | 0.9359 | 0.9358 |
+| 2 | 0.9555 | 0.9577 | 0.9472 | 0.9488 |
+| 3 | 0.9370 | 0.9485 | 0.9223 | 0.9258 |
+
+### ResNetCustomCNNFT (Frozen weights, except the last layer)
+
+| Seed | Accuracy | Precision | Recall | F1-Score |
+|-----:|---------:|----------:|-------:|---------:|
+| 1 | 0.9639 | 0.9612 | 0.9525 | 0.9537 |
+| 2 | 0.9593 | 0.9607 | 0.9537 | 0.9544 |
+| 3 | 0.9485 | 0.9423 | 0.9278 | 0.9277 |
+
+### Summary
+
+| Model | Accuracy | Precision | Recall | F1-Score |
+|:------|---------:|----------:|-------:|---------:|
+| custom-cnn | 0.6142 ± 0.0286 | 0.5672 ± 0.0091 | 0.4748 ± 0.0348 | 0.4761 ± 0.0272 |
+| resnet-cnn-fe | 0.9483 ± 0.0099 | 0.9524 ± 0.0048 | 0.9351 ± 0.0125 | 0.9368 ± 0.0115 |
+| resnet-cnn-ft | 0.9572 ± 0.0079 | 0.9547 ± 0.0108 | 0.9447 ± 0.0146 | 0.9453 ± 0.0152 |
 
 ## Error Analysis
 
