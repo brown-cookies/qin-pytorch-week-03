@@ -249,7 +249,8 @@ def command_train(out, is_smoke=False):
 
 def command_evaluate(checkpoint, out):
     checkpoint_path = Path(checkpoint)
-    out = prepare_output_path(out)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
 
     cfg = get_config()
 
@@ -305,19 +306,20 @@ def command_evaluate(checkpoint, out):
         device=cfg.device
     )
 
-    # export_json(out, metrics)
+    export_json(out, metrics)
 
     print_numbers(metrics)
 
 
 def command_split(out):
-    out = prepare_output_path(out)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
 
     cfg = get_config()
 
     data = load_caltech(path=ROOT_DATASET, size=224)
 
-    y = data.y
+    y = np.array(data.y)
 
     split = split_indices(
         labels=y,
