@@ -4,6 +4,7 @@ import sys
 
 import numpy as np
 import torch
+import torchvision
 
 from src.baseline import (
     fit_dummy_classifier,
@@ -261,14 +262,14 @@ def command_evaluate(checkpoint, out):
     )
 
     tf = eval_tf(
-        ckpt["image_size"],
+        ckpt["image_size:"],
         image_mean=ckpt["image_mean"],
         image_std=ckpt["image_std"]
     )
 
-    data = torchvision.datasets.Caltech101(
+    data_eval = torchvision.datasets.Caltech101(
         root=ROOT_DATASET,
-        download=download,
+        download=False,
         transform=tf
     )
 
