@@ -7,6 +7,7 @@
 
 | Model | Macro-F1 | Accuracy | Training cost |
 |:------|--------------------:|---------:|:--------------|
+| trivial | 0.001 | 0.0922 | None |
 | custom-cnn (from scratch) | 0.476 ± 0.027 | 0.614 ± 0.029 | `~210s/epoch` |
 | resnet-cnn-fe (frozen) | 0.937 ± 0.012 | 0.948 ± 0.010 | `220-250s/epoch` |
 | **resnet-cnn-ft (fine-tuned)** | **0.945 ± 0.015** | **0.957 ± 0.008** | `240-280s/epoch` |
