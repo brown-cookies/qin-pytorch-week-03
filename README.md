@@ -17,9 +17,10 @@
 carry most of the result.
 2. **Fine-tuning beats frozen weights in every seed**, on both accuracy and macro-F1, but only by about 1 point. That gap is 
 similar in size to the seed-to-seed std, so the evidence is modest.
-3. **Cost trade-off:** fine-tuning costs `<N>`x more training time than `resnet-cnn-fe`. If compute matters more than that last 
+3. **Cost trade-off:** fine-tuning costs `1.1x` more training time than `resnet-cnn-fe`. If compute matters more than that last 
 point, `resnet-cnn-fe` is a reasonable cheaper choice.
-4. **The pretrained contract was kept:** inputs are resized to `<size>` and normalised with ImageNet mean/std (`<mean>`, `<std>`).
+4. **The pretrained contract was kept:** inputs are resized to `224` and normalised with ImageNet 
+mean/std (`0.485, 0.456, 0.406`, `0.229, 0.224, 0.225`).
 
 ## Table of Contents
 
@@ -66,8 +67,8 @@ The project creates its own stratified 70% training, 15% validation, and 15% tes
 Needs Python 3.12. Everything runs on CPU, no GPU needed.
 
 ```
-git clone https://github.com/brown-cookies/qin-pytorch-week-02.git
-cd qin-pytorch-week-02
+git clone https://github.com/brown-cookies/qin-pytorch-week-03.git
+cd qin-pytorch-week-03
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -148,13 +149,13 @@ This scores are computed on the held-out test set.
 
 ## Model Cost
 
-Hardware: Ryzen 7 5700X, CPU only.
+Hardware: Ryzen 7 5700X, CPU only
 
-| Model | Trainable params | Total params | Training time / epoch | Checkpoint size | CPU time / image |
+| Model | Trainable params | Total params | Training time / epoch | Checkpoint size | CPU time / image (100 runs) |
 |:------|-----------------:|-------------:|----------------------:|----------------:|-----------------:|
-| custom-cnn | `415,333` | `415,333` | `~210s` | `~5mb` | `<ms>` |
-| resnet-cnn-fe | `206,949` | `23,714,981` | `220-250s` | `~96.8mb` | `<ms>` |
-| resnet-cnn-ft | `15,171,685` | `23,714,981` | `240-280s` | `~216.6mb` | `<ms>` |
+| custom-cnn | `415,333` | `415,333` | `~210s` | `~5mb` | `1.17 ± 0.07 ms/image` |
+| resnet-cnn-fe | `206,949` | `23,714,981` | `220-250s` | `~96.8mb` | `18.70 ± 0.39 ms/image` |
+| resnet-cnn-ft | `15,171,685` | `23,714,981` | `240-280s` | `~216.6mb` | `18.71 ± 0.34 ms/image` |
 
 ## Error Analysis
 
