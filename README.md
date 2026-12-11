@@ -75,10 +75,6 @@ python -m pip install -r requirements.txt
 python -m pytest
 ```
 
-The dataset downloads itself into `datasets/` the first time it is needed.
-It is an unchanged copy from the GitHub Release (tag `0.1.0`), checked
-against a SHA-256 checksum. See `ATTRIBUTION.md` for the source and licence.
-
 ### Re-running
 1. Split. Stratified by class label, so each class keeps the same proportion in train, val, and test. The split uses `seed` (in `src/config.py`) and the ratios `val_size_split` and `test_size_split`, so two runs give the same indices. It saves the train/val/test indices to a JSON file.
 
