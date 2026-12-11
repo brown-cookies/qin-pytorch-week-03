@@ -24,6 +24,6 @@ def get_config(*, is_smoke=False) -> Config:
         cfg = replace(cfg, device="cuda")
 
     if is_smoke:
-        cfg = replace(cfg, batch_size=46, epochs=2)
+        cfg = replace(cfg, batch_size=46, epochs=1)
 
     return cfg

@@ -1,7 +1,7 @@
 [project]
-name = "qin-pytorch-week-02"
+name = "qin-pytorch-week-03"
 version = "0.1.0"
-description = "A classifier that has to make a decision"
+description = "Is a pretrained model worth it here?"
 requires-python = ">=3.12"
 dependencies = [
     "matplotlib==3.11.2",
@@ -10,6 +10,7 @@ dependencies = [
     "requests==2.34.2",
     "scikit-learn==1.9.1",
     "torch==2.15.0",
+    "torchvision==0.29.2",
 ]
 
 [project.optional-dependencies]
@@ -27,7 +28,8 @@ evaluate = [
     "{metrics_out}",
 ]
 split = ["-m", "src.main", "split", "--out", "{split_out}"]
-checkpoint_url = ""
+checkpoint_path = "runs/resnet-cnn-ft/seed-1/best_run.pt"
+checkpoint_url = "https://github.com/brown-cookies/qin-pytorch-week-03/releases/download/0.1.0/best_run.pt"
 metric_name = "accuracy"
-metric_value = 0.00
-tolerance = 0.00
+metric_value = 0.9639
+tolerance = 0.01
