@@ -1,4 +1,25 @@
-#
+# Is a pretrained model worth it here?
+
+## Recommendation
+
+**Yes, use pretrained model `resnet-cnn-ft` (pretrained ResNet, fine-tuned).** On the held-out test set it reaches
+ **macro-F1 = 0.945 ± 0.015** (accuracy 0.957 ± 0.008), mean ± std over 3 seeds.
+
+| Model | Macro-F1 | Accuracy | Training cost |
+|:------|--------------------:|---------:|:--------------|
+| custom-cnn (from scratch) | 0.476 ± 0.027 | 0.614 ± 0.029 | `~210s/epoch` |
+| resnet-cnn-fe (frozen) | 0.937 ± 0.012 | 0.948 ± 0.010 | `220-250s/epoch` |
+| **resnet-cnn-ft (fine-tuned)** | **0.945 ± 0.015** | **0.957 ± 0.008** | `240-280s/epoch` |
+
+
+**Why this model:**
+1. **Pretraining is the big win.** Both ResNet models beat the custom CNN by about 47 macro-F1 points. The pretrained features
+carry most of the result.
+2. **Fine-tuning beats frozen weights in every seed**, on both accuracy and macro-F1, but only by about 1 point. That gap is 
+similar in size to the seed-to-seed std, so the evidence is modest.
+3. **Cost trade-off:** fine-tuning costs `<N>`x more training time than `resnet-cnn-fe`. If compute matters more than that last 
+point, `resnet-cnn-fe` is a reasonable cheaper choice.
+4. **The pretrained contract was kept:** inputs are resized to `<size>` and normalised with ImageNet mean/std (`<mean>`, `<std>`).
 
 ## Table of Contents
 
@@ -42,8 +63,52 @@ The project creates its own stratified 70% training, 15% validation, and 15% tes
 ## Reproducibility
 
 ### Quick Setup
+Needs Python 3.12. Everything runs on CPU, no GPU needed.
+
+```
+git clone https://github.com/brown-cookies/qin-pytorch-week-02.git
+cd qin-pytorch-week-02
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest
+```
+
+The dataset downloads itself into `datasets/` the first time it is needed.
+It is an unchanged copy from the GitHub Release (tag `0.1.0`), checked
+against a SHA-256 checksum. See `ATTRIBUTION.md` for the source and licence.
 
 ### Re-running
+1. Split. Stratified by class label, so each class keeps the same proportion in train, val, and test. The split uses `seed` (in `src/config.py`) and the ratios `val_size_split` and `test_size_split`, so two runs give the same indices. It saves the train/val/test indices to a JSON file.
+
+```
+python -m src.main split --out runs/split.json
+```
+
+2. Smoke training run. 2 epochs, batch size 46. It only checks that the training code runs, about `3` minutes on CPU.
+
+```
+python -m src.main train --smoke --out runs/smoke
+```
+
+3. Full training. Writes `runs/custom-cnn/best_run.pt` (best validation loss) and `last_run.pt`.
+
+```
+python -m src.main train --out runs/train
+```
+
+4. Evaluate on the test set. Loads the checkpoint only.
+
+```
+python -m src.main evaluate --checkpoint runs/custom-cnn/best_run.pt --metrics-out runs/metrics.json
+```
+
+5. Full training on specific model, use `--custom` for MyCNN, `--feature` for ResNetCustomCNNFE, and `--fine-tune` 
+for ResNetCustomCNNFE. To run in multiple seed, use `--seed N`.
+
+```
+python -m src.main run --custom --feature --fine-tune --seed 3
+```
 
 ## Data after training across three seeds (1, 2, 3)
 This scores are computed on the held-out test set.
@@ -80,6 +145,16 @@ This scores are computed on the held-out test set.
 | custom-cnn | 0.6142 ± 0.0286 | 0.5672 ± 0.0091 | 0.4748 ± 0.0348 | 0.4761 ± 0.0272 |
 | resnet-cnn-fe | 0.9483 ± 0.0099 | 0.9524 ± 0.0048 | 0.9351 ± 0.0125 | 0.9368 ± 0.0115 |
 | resnet-cnn-ft | 0.9572 ± 0.0079 | 0.9547 ± 0.0108 | 0.9447 ± 0.0146 | 0.9453 ± 0.0152 |
+
+## Model Cost
+
+Hardware: Ryzen 7 5700X, CPU only.
+
+| Model | Trainable params | Total params | Training time / epoch | Checkpoint size | CPU time / image |
+|:------|-----------------:|-------------:|----------------------:|----------------:|-----------------:|
+| custom-cnn | `415,333` | `415,333` | `~210s` | `~5mb` | `<ms>` |
+| resnet-cnn-fe | `206,949` | `23,714,981` | `220-250s` | `~96.8mb` | `<ms>` |
+| resnet-cnn-ft | `15,171,685` | `23,714,981` | `240-280s` | `~216.6mb` | `<ms>` |
 
 ## Error Analysis
 

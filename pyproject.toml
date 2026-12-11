@@ -28,6 +28,6 @@ evaluate = [
 ]
 split = ["-m", "src.main", "split", "--out", "{split_out}"]
 checkpoint_url = ""
-metric_name = ""
+metric_name = "accuracy"
 metric_value = 0.00
 tolerance = 0.00
