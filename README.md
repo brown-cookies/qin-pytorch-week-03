@@ -17,12 +17,34 @@
 carry most of the result.
 2. **Fine-tuning beats frozen weights in every seed**, on both accuracy and macro-F1, but only by about 1 point. That gap is 
 similar in size to the seed-to-seed std, so the evidence is modest.
-3. **Cost trade-off:** fine-tuning costs `1.1x` more training time than `resnet-cnn-fe`. If compute matters more than that last 
+3. **Cost trade-off:** fine-tuning costs `~1.1x` more training time than `resnet-cnn-fe`. If compute matters more than that last 
 point, `resnet-cnn-fe` is a reasonable cheaper choice.
 4. **The pretrained contract was kept:** inputs are resized to `224` and normalised with ImageNet 
 mean/std (`0.485, 0.456, 0.406`, `0.229, 0.224, 0.225`).
 
 ## Table of Contents
+
+- [Problem](#problem)
+- [Dataset](#dataset)
+  - [Class distribution](#class-distribution)
+- [Reproducibility](#reproducibility)
+  - [Quick Setup](#quick-setup)
+  - [Re-running](#re-running)
+- [Data after training across three seeds (1, 2, 3)](#data-after-training-across-three-seeds-1-2-3)
+  - [MyCNN (CNN from scratch)](#mycnn-cnn-from-scratch)
+  - [ResNetCustomCNNFE (Frozen weights, trained on a new head)](#resnetcustomcnnfe-frozen-weights-trained-on-a-new-head)
+  - [ResNetCustomCNNFT (Frozen weights, except the last layer)](#resnetcustomcnnft-frozen-weights-except-the-last-layer)
+  - [Summary](#summary)
+  - [Confusion Matrix](#confusion-matrix)
+- [Model Cost](#model-cost)
+- [Error Analysis](#error-analysis)
+- [Diagnosis](#diagnosis)
+  - [1. First run takes too long to finish (Epoch 30)](#1-first-run-takes-too-long-to-finish-epoch-30)
+  - [2. My Custom CNN is tiny](#2-my-custom-cnn-is-tiny)
+  - [3. Adding more convulutional layer performs worse than single layer](#3-adding-more-convulutional-layer-performs-worse-than-single-layer)
+- [Limitations](#limitations)
+  - [1. Training Time](#1-training-time)
+- [AI Usage](#ai-usage)
 
 ## Problem
 A team has a pile of images to sort into categories. Doing it by hand is slow, and someone has said "just use a pretrained model". The team wants to know three things before they commit to that: does it actually beat something simple, which way of using it is worth the compute, and which images will it get wrong.
@@ -55,8 +77,8 @@ Caltech-101 has an imbalanced class distribution, with some categories containin
 | Property | Description |
 |---|---|
 | Number of classes | 101 |
-| Minimum images per class | Approximately 40 |
-| Maximum images per class | Approximately 800 |
+| Minimum images per class | ~40 |
+| Maximum images per class | ~800 |
 | Official train/validation/test split | None |
 
 The project creates its own stratified 70% training, 15% validation, and 15% test split using a fixed random seed.
@@ -143,6 +165,19 @@ This scores are computed on the held-out test set.
 | resnet-cnn-fe | 0.9483 ± 0.0099 | 0.9524 ± 0.0048 | 0.9351 ± 0.0125 | 0.9368 ± 0.0115 |
 | resnet-cnn-ft | 0.9572 ± 0.0079 | 0.9547 ± 0.0108 | 0.9447 ± 0.0146 | 0.9453 ± 0.0152 |
 
+### Confusion Matrix
+
+1. MyCNN
+    ![MyCNN confusion matrix](./figures/confusion/confusion_custom-cnn.png)
+2. ResNetCustomCNNFE
+    ![ResNetCustomCNNFE confusion matrix](./figures/confusion/confusion_resnet-cnn-fe.png)
+3. ResNetCustomCNNFT
+    ![ResNetCustomCNNFE confusion matrix](./figures/confusion/confusion_resnet-cnn-ft.png)
+
+
+All three models have diagonals on it, the plot shows it. Both ResNets are almost diagonal. MyCNN has a weaker 
+diagonal, with errors spread across the matrix.
+
 ## Model Cost
 
 Hardware: Ryzen 7 5700X, CPU only
@@ -198,7 +233,7 @@ the accuracy, so I'm planning to set it resolution to `224x224` and `stride=1` o
 after to check whether the trade-off is good.
 
 
-## 2. My Custom CNN is tiny 
+### 2. My Custom CNN is tiny 
 
 **Main finding:** My Custom CNN is a single convolution layer and my dataset have 101 categories and forces to collapse
 into a 64 numbers. An information bottlenecked.
@@ -225,7 +260,7 @@ F1-Score:  0.0017
 
 **Note:** You notice that the model performs worse, this is part of another diagnosis, See Diagnosis 3 for more.
 
-## 3. Adding more convulutional layer performs worse than single layer
+### 3. Adding more convulutional layer performs worse than single layer
 
 **Main finding:** The custom CNN performs far more worse when having multiple layers, compare to single convolutional
 layers
@@ -257,9 +292,21 @@ F1-Score:  0.1056
 **Conclusion:** The results improved, the accuracy is far more better than the previous runs.
 
 
-## Leakage Audit
+## Limitations
 
-## Limit
+### 1. Training Time
+
+Training time was one of the main limitations of this run. All three models were trained using an AMD Ryzen 7 5700X CPU without GPU acceleration.
+
+The custom CNN required ~210 seconds per epoch, while ResNet feature extraction required around 220–250 seconds per epoch. Fine-tuning took approximately 240–280 seconds per epoch.
+
+Despite having fewer trainable parameters, feature extraction was not significantly faster than training the custom CNN. This is because the frozen ResNet backbone still performs forward computations for every training image, even though its weights are not updated.
+
+Fine-tuning required more training time because a larger portion of the pretrained network was trainable.
+
+Running three model approaches across three seeds also increased the total computational time required for the run.
+
+These results are hardware-dependent. Training on a GPU could reduce the execution time, so the measured durations should not be treated as fixed performance ~of the architectures.
 
 ## AI Usage
 | File/Function | How it was used |
