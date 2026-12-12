@@ -23,7 +23,7 @@ def test_eval_transform_should_match_published_resnet50_weights(sample_image):
     expected_image = WEIGHTS.transforms()(sample_image)
     actual_image = eval_tf(IMAGE_SIZE)(sample_image)
 
-    torch.allclose(
+    assert torch.allclose(
         actual_image,
         expected_image,
     )

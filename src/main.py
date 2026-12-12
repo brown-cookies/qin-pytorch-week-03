@@ -41,6 +41,8 @@ CUSTOM_CNN = "custom-cnn"
 RESNET_CNN_FE = "resnet-cnn-fe"
 RESNET_CNN_FT = "resnet-cnn-ft"
 
+NUM_WORKERS = 4
+
 
 def _set_random_seed(seed: int) -> None:
     np.random.seed(seed)
@@ -91,7 +93,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         train_loader = make_loader(
             ds=split["train"],
             batch_size=cfg.batch_size,
-            num_workers=6,
+            num_workers=NUM_WORKERS,
             persistent_workers=True,
             pin_memory=False,
             shuffle=True,
@@ -99,7 +101,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         val_loader = make_loader(
             ds=split["val"],
             batch_size=cfg.batch_size,
-            num_workers=6,
+            num_workers=NUM_WORKERS,
             persistent_workers=True,
             pin_memory=False,
             shuffle=False,
@@ -203,7 +205,7 @@ def command_train(out, is_smoke=False):
     train_loader = make_loader(
         ds=split["train"],
         batch_size=cfg.batch_size,
-        num_workers=4,
+        num_workers=NUM_WORKERS,
         persistent_workers=True,
         pin_memory=False,
         shuffle=True,
@@ -212,7 +214,7 @@ def command_train(out, is_smoke=False):
     val_loader = make_loader(
         ds=split["val"],
         batch_size=cfg.batch_size,
-        num_workers=4,
+        num_workers=NUM_WORKERS,
         persistent_workers=True,
         pin_memory=False,
         shuffle=False,
@@ -278,7 +280,7 @@ def command_evaluate(checkpoint, out):
     test_loader = make_loader(
         ds=split["test"],
         batch_size=cfg.batch_size,
-        num_workers=4,
+        num_workers=NUM_WORKERS,
         persistent_workers=True,
         pin_memory=False,
         shuffle=False,

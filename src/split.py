@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -5,6 +8,8 @@ from sklearn.model_selection import train_test_split
 from torch.utils.data import Subset
 
 from src.config import Config
+
+SPLIT_KEYS = ("train", "val", "test")
 
 
 def split_indices(*, labels, val_split: float, test_split: float, seed: int):
