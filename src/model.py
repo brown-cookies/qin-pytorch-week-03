@@ -53,6 +53,13 @@ class ResNetCustomCNNFE(nn.Module):
     def forward(self, X):
         return self.net(X)
 
+    def train(self, mode=True):
+        super().train(mode)
+        self.net.eval()
+        self.net.fc.train(mode)
+
+        return self
+
 
 class ResNetCustomCNNFT(nn.Module):
     def __init__(self, n_classes: int):
@@ -70,3 +77,10 @@ class ResNetCustomCNNFT(nn.Module):
 
     def forward(self, X):
         return self.net(X)
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.net.eval()
+        self.net.fc.train(mode)
+
+        return self
