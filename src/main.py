@@ -80,7 +80,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
     data_eval = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=False)
 
     for run_seed in range(1, n_seed + 1):
-        cfg = replace(cfg, seed=n_seed)
+        cfg = replace(cfg, seed=run_seed)
 
         print(f"\n========== RUN SEED {run_seed}/{n_seed} ==========")
 
@@ -292,9 +292,15 @@ def command_evaluate(checkpoint, out):
     if model_name == CUSTOM_CNN:
         model = MyCNN(n_classes=n_classes).to(cfg.device)
     elif model_name == RESNET_CNN_FE:
-        model = ResNetCustomCNNFE(n_classes=n_classes).to(cfg.device)
+        model = ResNetCustomCNNFE(
+            n_classes=n_classes,
+            weights=None
+        ).to(cfg.device)
     elif model_name == RESNET_CNN_FT:
-        model = ResNetCustomCNNFT(n_classes=n_classes).to(cfg.device)
+        model = ResNetCustomCNNFT(
+            n_classes=n_classes,
+            weights=None
+        ).to(cfg.device)
     else:
         raise ValueError(f"Unknown model: {model_name}")
 
