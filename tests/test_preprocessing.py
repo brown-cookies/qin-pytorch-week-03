@@ -8,7 +8,7 @@ from src.dataset import IMAGENET_MEAN, IMAGENET_STD, eval_tf, train_tf
 
 
 IMAGE_SIZE = 224
-WEIGHTS = ResNet50_Weights.DEFAULT
+WEIGHTS = ResNet50_Weights.IMAGENET1K_V2
 
 
 def test_eval_transform_is_deterministic(sample_image):
@@ -26,6 +26,8 @@ def test_eval_transform_should_match_published_resnet50_weights(sample_image):
     assert torch.allclose(
         actual_image,
         expected_image,
+        rtol=0,
+        atol=1e-5,
     )
 
 
