@@ -16,3 +16,8 @@ notebook/
 datasets/
 
 experiment.py
+
+splits/
+metrics/
+split.json
+metric.json

@@ -7,6 +7,7 @@ import torch
 @dataclass(frozen=True, slots=True)
 class Config:
     device: Literal["cpu", "cuda"] = "cpu"
+    split_seed: int = 76
     seed: int = 42
     test_size_split: float = 0.15
     val_size_split: float = 0.15

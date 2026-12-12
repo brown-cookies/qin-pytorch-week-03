@@ -33,6 +33,9 @@ from src.split import split_indices, split_train_val_test
 from src.train import train_model
 
 ROOT_DATASET = "./datasets"
+ROOT_SPLIT = "./split.json"
+
+IMAGE_SIZE = 224
 
 CUSTOM_CNN = "custom-cnn"
 RESNET_CNN_FE = "resnet-cnn-fe"
@@ -71,8 +74,8 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
 
     selected_models = _get_selected_models(custom, feature, fine_tune)
 
-    data_train = load_caltech(path=ROOT_DATASET, size=224, train=True)
-    data_eval = load_caltech(path=ROOT_DATASET, size=224, train=False)
+    data_train = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=True)
+    data_eval = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=False)
 
     for run_seed in range(1, n_seed + 1):
         cfg = replace(cfg, seed=n_seed)
@@ -82,7 +85,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         split = split_train_val_test(
             data_train=data_train,
             data_eval=data_eval,
-            cfg=cfg
+            split_path=ROOT_SPLIT
         )
 
         train_loader = make_loader(
@@ -95,14 +98,6 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         )
         val_loader = make_loader(
             ds=split["val"],
-            batch_size=cfg.batch_size,
-            num_workers=6,
-            persistent_workers=True,
-            pin_memory=False,
-            shuffle=False,
-        )
-        test_loader = make_loader(
-            ds=split["test"],
             batch_size=cfg.batch_size,
             num_workers=6,
             persistent_workers=True,
@@ -196,13 +191,13 @@ def command_train(out, is_smoke=False):
     else:
         cfg = get_config()
 
-    data_train = load_caltech(path=ROOT_DATASET, size=224, train=True)
-    data_eval = load_caltech(path=ROOT_DATASET, size=224, train=False)
+    data_train = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=True)
+    data_eval = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=False)
 
     split = split_train_val_test(
         data_train=data_train,
         data_eval=data_eval,
-        cfg=cfg
+        split_path=ROOT_SPLIT
     )
 
     train_loader = make_loader(
@@ -263,7 +258,7 @@ def command_evaluate(checkpoint, out):
     )
 
     tf = eval_tf(
-        ckpt["image_size:"],
+        ckpt["image_size"],
         image_mean=ckpt["image_mean"],
         image_std=ckpt["image_std"]
     )
@@ -274,7 +269,11 @@ def command_evaluate(checkpoint, out):
         transform=tf
     )
 
-    split = split_train_val_test(data_train=None, data_eval=data_eval, cfg=cfg)
+    split = split_train_val_test(
+        data_train=None,
+        data_eval=data_eval,
+        split_path=ROOT_SPLIT
+    )
 
     test_loader = make_loader(
         ds=split["test"],
@@ -317,7 +316,7 @@ def command_split(out):
 
     cfg = get_config()
 
-    data = load_caltech(path=ROOT_DATASET, size=224)
+    data = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE)
 
     y = np.array(data.y)
 
@@ -325,7 +324,7 @@ def command_split(out):
         labels=y,
         val_split=cfg.val_size_split,
         test_split=cfg.test_size_split,
-        seed=cfg.seed,
+        seed=cfg.split_seed,
     )
 
     split_data = {
