@@ -3,6 +3,9 @@ import torch.nn as nn
 import torchvision.models as models
 
 
+RESNET50_WEIGHTS = models.ResNet50_Weights.IMAGENET1K_V2
+
+
 class MyCNN(nn.Module):
     def __init__(self, n_classes: int):
         super().__init__()
@@ -40,9 +43,9 @@ class MyCNN(nn.Module):
 
 
 class ResNetCustomCNNFE(nn.Module):
-    def __init__(self, n_classes: int):
+    def __init__(self, n_classes: int, weights=RESNET50_WEIGHTS):
         super().__init__()
-        backbone = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
+        backbone = models.resnet50(weights=weights)
 
         for p in backbone.parameters():
             p.requires_grad = False
@@ -53,11 +56,18 @@ class ResNetCustomCNNFE(nn.Module):
     def forward(self, X):
         return self.net(X)
 
+    def train(self, mode=True):
+        super().train(mode)
+        self.net.eval()
+        self.net.fc.train(mode)
+
+        return self
+
 
 class ResNetCustomCNNFT(nn.Module):
-    def __init__(self, n_classes: int):
+    def __init__(self, n_classes: int, weights=RESNET50_WEIGHTS):
         super().__init__()
-        backbone = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
+        backbone = models.resnet50(weights=weights)
 
         for p in backbone.parameters():
             p.requires_grad = False
@@ -70,3 +80,11 @@ class ResNetCustomCNNFT(nn.Module):
 
     def forward(self, X):
         return self.net(X)
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.net.eval()
+        self.net.layer4.train(mode)
+        self.net.fc.train(mode)
+
+        return self

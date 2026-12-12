@@ -33,10 +33,15 @@ from src.split import split_indices, split_train_val_test
 from src.train import train_model
 
 ROOT_DATASET = "./datasets"
+ROOT_SPLIT = "./split.json"
+
+IMAGE_SIZE = 224
 
 CUSTOM_CNN = "custom-cnn"
 RESNET_CNN_FE = "resnet-cnn-fe"
 RESNET_CNN_FT = "resnet-cnn-ft"
+
+NUM_WORKERS = 4
 
 
 def _set_random_seed(seed: int) -> None:
@@ -71,24 +76,24 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
 
     selected_models = _get_selected_models(custom, feature, fine_tune)
 
-    data_train = load_caltech(path=ROOT_DATASET, size=224, train=True)
-    data_eval = load_caltech(path=ROOT_DATASET, size=224, train=False)
+    data_train = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=True)
+    data_eval = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=False)
 
     for run_seed in range(1, n_seed + 1):
-        cfg = replace(cfg, seed=n_seed)
+        cfg = replace(cfg, seed=run_seed)
 
         print(f"\n========== RUN SEED {run_seed}/{n_seed} ==========")
 
         split = split_train_val_test(
             data_train=data_train,
             data_eval=data_eval,
-            cfg=cfg
+            split_path=ROOT_SPLIT
         )
 
         train_loader = make_loader(
             ds=split["train"],
             batch_size=cfg.batch_size,
-            num_workers=6,
+            num_workers=NUM_WORKERS,
             persistent_workers=True,
             pin_memory=False,
             shuffle=True,
@@ -96,15 +101,7 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
         val_loader = make_loader(
             ds=split["val"],
             batch_size=cfg.batch_size,
-            num_workers=6,
-            persistent_workers=True,
-            pin_memory=False,
-            shuffle=False,
-        )
-        test_loader = make_loader(
-            ds=split["test"],
-            batch_size=cfg.batch_size,
-            num_workers=6,
+            num_workers=NUM_WORKERS,
             persistent_workers=True,
             pin_memory=False,
             shuffle=False,
@@ -196,19 +193,19 @@ def command_train(out, is_smoke=False):
     else:
         cfg = get_config()
 
-    data_train = load_caltech(path=ROOT_DATASET, size=224, train=True)
-    data_eval = load_caltech(path=ROOT_DATASET, size=224, train=False)
+    data_train = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=True)
+    data_eval = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=False)
 
     split = split_train_val_test(
         data_train=data_train,
         data_eval=data_eval,
-        cfg=cfg
+        split_path=ROOT_SPLIT
     )
 
     train_loader = make_loader(
         ds=split["train"],
         batch_size=cfg.batch_size,
-        num_workers=4,
+        num_workers=NUM_WORKERS,
         persistent_workers=True,
         pin_memory=False,
         shuffle=True,
@@ -217,7 +214,7 @@ def command_train(out, is_smoke=False):
     val_loader = make_loader(
         ds=split["val"],
         batch_size=cfg.batch_size,
-        num_workers=4,
+        num_workers=NUM_WORKERS,
         persistent_workers=True,
         pin_memory=False,
         shuffle=False,
@@ -249,7 +246,8 @@ def command_train(out, is_smoke=False):
 
 def command_evaluate(checkpoint, out):
     checkpoint_path = Path(checkpoint)
-    out = prepare_output_path(out)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
 
     cfg = get_config()
 
@@ -262,7 +260,7 @@ def command_evaluate(checkpoint, out):
     )
 
     tf = eval_tf(
-        ckpt["image_size:"],
+        ckpt["image_size"],
         image_mean=ckpt["image_mean"],
         image_std=ckpt["image_std"]
     )
@@ -273,12 +271,16 @@ def command_evaluate(checkpoint, out):
         transform=tf
     )
 
-    split = split_train_val_test(data_train=None, data_eval=data_eval, cfg=cfg)
+    split = split_train_val_test(
+        data_train=None,
+        data_eval=data_eval,
+        split_path=ROOT_SPLIT
+    )
 
     test_loader = make_loader(
         ds=split["test"],
         batch_size=cfg.batch_size,
-        num_workers=4,
+        num_workers=NUM_WORKERS,
         persistent_workers=True,
         pin_memory=False,
         shuffle=False,
@@ -290,9 +292,15 @@ def command_evaluate(checkpoint, out):
     if model_name == CUSTOM_CNN:
         model = MyCNN(n_classes=n_classes).to(cfg.device)
     elif model_name == RESNET_CNN_FE:
-        model = ResNetCustomCNNFE(n_classes=n_classes).to(cfg.device)
+        model = ResNetCustomCNNFE(
+            n_classes=n_classes,
+            weights=None
+        ).to(cfg.device)
     elif model_name == RESNET_CNN_FT:
-        model = ResNetCustomCNNFT(n_classes=n_classes).to(cfg.device)
+        model = ResNetCustomCNNFT(
+            n_classes=n_classes,
+            weights=None
+        ).to(cfg.device)
     else:
         raise ValueError(f"Unknown model: {model_name}")
 
@@ -305,25 +313,26 @@ def command_evaluate(checkpoint, out):
         device=cfg.device
     )
 
-    # export_json(out, metrics)
+    export_json(out, metrics)
 
     print_numbers(metrics)
 
 
 def command_split(out):
-    out = prepare_output_path(out)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
 
     cfg = get_config()
 
-    data = load_caltech(path=ROOT_DATASET, size=224)
+    data = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE)
 
-    y = data.y
+    y = np.array(data.y)
 
     split = split_indices(
         labels=y,
         val_split=cfg.val_size_split,
         test_split=cfg.test_size_split,
-        seed=cfg.seed,
+        seed=cfg.split_seed,
     )
 
     split_data = {
