@@ -81,6 +81,7 @@ class ResNetCustomCNNFT(nn.Module):
     def train(self, mode=True):
         super().train(mode)
         self.net.eval()
+        self.net.layer4.train(mode)
         self.net.fc.train(mode)
 
         return self
