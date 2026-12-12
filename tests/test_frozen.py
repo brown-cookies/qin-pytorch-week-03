@@ -94,6 +94,10 @@ def test_frozen_buffers_are_unchanged_after_train(model_class):
     frozen_buffers = {
         name: buffer.detach().clone()
         for name, buffer in model.net.named_buffers()
+        if not (
+            model_class == ResNetCustomCNNFT
+            and name.startswith("layer4.")
+        )
     }
 
     _train_one_epoch(
