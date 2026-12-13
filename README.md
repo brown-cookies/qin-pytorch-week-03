@@ -295,8 +295,37 @@ Hardware: Ryzen 7 5700X, CPU only
 
 ## Error Analysis
 
-TBD. This section should answer which images the released model gets wrong: the weakest classes by recall, what
-they are most confused with, and a few misclassified examples, all computed on the released checkpoint.
+The error analysis was performed on the held-out test predictions of the released `resnet-cnn-fe` checkpoint (Seed 2).
+
+### Worst-Performing Classes
+
+| Class | Test Support | Recall | Precision | F1 |
+|:--|--:|--:|--:|--:|
+| brontosaurus | 6 | 0.17 | 1.00 | 0.29 |
+| crocodile | 7 | 0.43 | 0.50 | 0.46 |
+| lobster | 6 | 0.50 | 0.50 | 0.50 |
+| scissors | 6 | 0.33 | 1.00 | 0.50 |
+| stegosaurus | 9 | 1.00 | 0.33 | 0.50 |
+
+### Key Findings
+
+**1. Stegosaurus prediction bias**
+
+Stegosaurus achieved 1.00 recall but only 0.33 precision. The model correctly identified all nine actual stegosaurus images but incorrectly classified 18 images from other classes as stegosaurus, including elephants, butterflies, octopuses, and flowers.
+
+**2. Confusion between similar categories**
+
+The model also struggled with visually related classes, particularly crocodile and crocodile_head, lobster and crayfish, and brontosaurus and stegosaurus. Brontosaurus had the lowest recall, with four of its five missed images classified as stegosaurus.
+
+### Failure Gallery
+
+The following examples show incorrect predictions from the released checkpoint.
+
+![Images from unrelated classes incorrectly predicted as stegosaurus](./figures/error-analysis/failures_sink_class.png)
+
+![Other examples of misclassified images](./figures/error-analysis/failures_worst_classes.png)
+
+These results suggest that the model struggles with certain visually similar categories and exhibits a strong prediction bias toward stegosaurus. However, the small number of test images per class should be considered when interpreting these results.
 
 ## Diagnosis
 
