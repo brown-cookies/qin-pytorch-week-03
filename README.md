@@ -198,6 +198,12 @@ python3.12 -m venv venv
 source venv/bin/activate
 ```
 
+**Installing dependencies**
+
+```
+pip install -r requirements.txt
+```
+
 The tests download Caltech-101 and the ResNet50 weights on first run.
 
 ### Re-running
