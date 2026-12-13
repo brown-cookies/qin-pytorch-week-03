@@ -13,7 +13,7 @@ ckpt.parent.mkdir(parents=True, exist_ok=True)
 urllib.request.urlretrieve(cfg["checkpoint_url"], ckpt)
 
 digest = hashlib.sha256(ckpt.read_bytes()).hexdigest()
-if digest != "e3a9c558e07051be7984825c1a619e1522629c13205779e1d247925f2ae9f405":
+if digest != "95435a738ef58a3da52dc0fb0513f8a3929658ad2a12939331a393d6d971f2bc":
     sys.exit(f"checkpoint hash mismatch: {digest}")
 
 cmd = [sys.executable] + [

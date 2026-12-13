@@ -28,8 +28,8 @@ evaluate = [
     "{metrics_out}",
 ]
 split = ["-m", "src.main", "split", "--out", "{split_out}"]
-checkpoint_path = "runs/resnet-cnn-ft/seed-1/best_run.pt"
-checkpoint_url = "https://github.com/brown-cookies/qin-pytorch-week-03/releases/download/0.1.0/best_run.pt"
-metric_name = "accuracy"
-metric_value = 0.9639
+checkpoint_path = "runs/resnet-cnn-fe/seed-2/best_run.pt"
+checkpoint_url = "https://github.com/brown-cookies/qin-pytorch-week-03/releases/download/0.2.0/best_run.pt"
+metric_name = "f1"
+metric_value = 0.8635
 tolerance = 0.01

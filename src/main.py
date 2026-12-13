@@ -79,16 +79,16 @@ def command_run(*, custom=False, feature=False, fine_tune=False, n_seed=1):
     data_train = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=True)
     data_eval = load_caltech(path=ROOT_DATASET, size=IMAGE_SIZE, train=False)
 
+    split = split_train_val_test(
+        data_train=data_train,
+        data_eval=data_eval,
+        split_path=ROOT_SPLIT
+    )
+
     for run_seed in range(1, n_seed + 1):
         cfg = replace(cfg, seed=run_seed)
 
         print(f"\n========== RUN SEED {run_seed}/{n_seed} ==========")
-
-        split = split_train_val_test(
-            data_train=data_train,
-            data_eval=data_eval,
-            split_path=ROOT_SPLIT
-        )
 
         train_loader = make_loader(
             ds=split["train"],
