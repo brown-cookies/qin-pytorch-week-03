@@ -18,7 +18,7 @@ def save_checkpoint(*, epoch, model, optim, history, best_val_loss, path, name):
         "history": history,
         "best_val_loss": best_val_loss,
         "rng_state": torch.get_rng_state(),
-        "image_size:": 224,
+        "image_size": 224,
         "image_mean": IMAGENET_MEAN,
         "image_std": IMAGENET_STD,
     }
